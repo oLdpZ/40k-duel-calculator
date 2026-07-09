@@ -56,11 +56,12 @@ export function resolveWeaponAttacks(
   const attacks = rollExpr(parseExpr(weapon.attacks), rng)
   const damageExpr = parseExpr(weapon.damage)
   const woundTarget = bundle.woundTarget(woundTargetFor(weapon.strength, defender.toughness), rc)
+  const hitTarget = bundle.hitTarget(weapon.skill, rc)
 
   for (let a = 0; a < attacks; a++) {
     if (state.models <= 0) return
     const hitRoll = rng.nextInt(6)
-    const hitSuccess = hitRoll === 6 || (hitRoll !== 1 && hitRoll >= weapon.skill)
+    const hitSuccess = hitRoll === 6 || (hitRoll !== 1 && hitRoll >= hitTarget)
     if (!hitSuccess) continue
     const { normalHits, autoWoundHits } = bundle.hitRoll(hitRoll, rc)
     const totalHits = normalHits + autoWoundHits
