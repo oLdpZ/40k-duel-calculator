@@ -62,10 +62,12 @@ export function resolveWeaponAttacks(
     const hitRoll = rng.nextInt(6)
     const hitSuccess = hitRoll === 6 || (hitRoll !== 1 && hitRoll >= weapon.skill)
     if (!hitSuccess) continue
-    const { hits, autoWound } = bundle.hitRoll(hitRoll, rc)
+    const { normalHits, autoWoundHits } = bundle.hitRoll(hitRoll, rc)
+    const totalHits = normalHits + autoWoundHits
 
-    for (let h = 0; h < hits; h++) {
-      let wounded = autoWound
+    for (let h = 0; h < totalHits; h++) {
+      const isAutoWound = h < autoWoundHits
+      let wounded = isAutoWound
       if (!wounded) {
         const woundRoll = rng.nextInt(6)
         wounded = woundRoll === 6 || (woundRoll !== 1 && woundRoll >= woundTarget)

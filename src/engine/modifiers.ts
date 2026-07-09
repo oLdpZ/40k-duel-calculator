@@ -7,13 +7,23 @@ export interface RollContext {
   context: DuelContext
 }
 
+/** What one weapon's hit-roll resolves to: how many hits roll to wound normally,
+ *  and how many auto-wound (skip the wound roll). */
 export interface HitOutcome {
-  hits: number
-  autoWound: boolean
+  normalHits: number
+  autoWoundHits: number
+}
+
+/** A single modifier's contribution to a hit roll: extra normal hits it adds
+ *  (e.g. Sustained Hits), and whether it makes the original hit auto-wound
+ *  (e.g. Lethal Hits). */
+export interface HitContribution {
+  extraHits: number
+  critAutoWound: boolean
 }
 
 export interface ModifierHooks {
-  onHitRoll?(natural: number, ctx: RollContext): HitOutcome
+  onHitRoll?(natural: number, ctx: RollContext): HitContribution
   onWoundTarget?(target: number, ctx: RollContext): number
   onSaveTarget?(target: number, ctx: RollContext): number
 }
@@ -27,17 +37,22 @@ export interface ModifierBundle {
 export function buildBundle(hooks: ModifierHooks[]): ModifierBundle {
   return {
     hitRoll(natural, ctx) {
-      let hits = 1
-      let autoWound = false
+      // The base hit is normal unless some hook reports a crit-auto-wound for
+      // this roll (e.g. Lethal Hits on a natural 6); extra hits contributed by
+      // any hook (e.g. Sustained Hits) are always normal hits that must still
+      // roll to wound, even when the base hit itself auto-wounds.
+      let extraHits = 0
+      let critAutoWound = false
       for (const h of hooks) {
         if (!h.onHitRoll) continue
-        const out = h.onHitRoll(natural, ctx)
-        // A hook reports the total hits it would produce for this roll;
-        // take the max extra over the default single hit, and OR the flags.
-        hits = Math.max(hits, out.hits)
-        autoWound = autoWound || out.autoWound
+        const c = h.onHitRoll(natural, ctx)
+        extraHits += c.extraHits
+        critAutoWound = critAutoWound || c.critAutoWound
       }
-      return { hits, autoWound }
+      return {
+        normalHits: (critAutoWound ? 0 : 1) + extraHits,
+        autoWoundHits: critAutoWound ? 1 : 0,
+      }
     },
     woundTarget(base, ctx) {
       let t = base

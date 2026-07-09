@@ -4,14 +4,14 @@ import type { WeaponKeyword } from '../domain/types'
 export function sustainedHits(x: number): ModifierHooks {
   return {
     onHitRoll: (natural) =>
-      natural === 6 ? { hits: 1 + x, autoWound: false } : { hits: 1, autoWound: false },
+      natural === 6 ? { extraHits: x, critAutoWound: false } : { extraHits: 0, critAutoWound: false },
   }
 }
 
 export function lethalHits(): ModifierHooks {
   return {
     onHitRoll: (natural) =>
-      natural === 6 ? { hits: 1, autoWound: true } : { hits: 1, autoWound: false },
+      natural === 6 ? { extraHits: 0, critAutoWound: true } : { extraHits: 0, critAutoWound: false },
   }
 }
 
