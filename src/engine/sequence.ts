@@ -77,6 +77,8 @@ export function resolveWeaponAttacks(
   const damageExpr = parseExpr(weapon.damage)
   const woundTarget = bundle.woundTarget(woundTargetFor(weapon.strength, defender.toughness), rc)
   const hitTarget = bundle.hitTarget(weapon.skill, rc)
+  const woundCritTarget = bundle.woundCritTarget(rc)
+  const devastating = bundle.devastating(rc)
 
   for (let a = 0; a < attacks; a++) {
     if (state.models <= 0) return
@@ -92,12 +94,12 @@ export function resolveWeaponAttacks(
       let isCritWound = false
       if (!isAutoWound) {
         const woundRoll = rng.nextInt(6)
-        isCritWound = woundRoll !== 1 && woundRoll >= bundle.woundCritTarget(rc)
+        isCritWound = woundRoll !== 1 && woundRoll >= woundCritTarget
         wounded = isCritWound || woundRoll === 6 || (woundRoll !== 1 && woundRoll >= woundTarget)
       }
       if (!wounded) continue
 
-      if (isCritWound && bundle.devastating(rc)) {
+      if (isCritWound && devastating) {
         const mortal = rollExpr(damageExpr, rng)
         applyMortalWounds(state, mortal, defender.feelNoPain, rng)
         if (state.models <= 0) return

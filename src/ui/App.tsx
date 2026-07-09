@@ -224,7 +224,7 @@ export default function App() {
                             </span>
                             {w.keywords.map((k) => (
                               <span
-                                key={k.name}
+                                key={keywordChipLabel(k)}
                                 style={{ fontSize: 8.5, color: BRONZE, border: '1px solid #4a3a1f', padding: '1px 5px', letterSpacing: '0.5px', fontWeight: 600 }}
                               >
                                 {keywordChipLabel(k)}
