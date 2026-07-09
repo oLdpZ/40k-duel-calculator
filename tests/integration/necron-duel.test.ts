@@ -28,11 +28,10 @@ describe('Necron duel end-to-end', () => {
     const attacker = loadUnit(macrocytes)
     const defender = loadUnit(macrocytes)
     const tesla = attacker.weapons.find((w) => w.name === 'Tesla caster')!
-    const hooks = [...hooksForWeapon(tesla.keywords), benefitOfCover()]
-    const open: DuelContext = openField()
-    const inCover: DuelContext = { defenderTerrain: { obscured: 'partial', hiddenEligible: false } }
-    const rOpen = simulate(attacker, [tesla], defender, open, hooks, { iterations: 20000, rng: new SeededRng(11) })
-    const rCover = simulate(attacker, [tesla], defender, inCover, hooks, { iterations: 20000, rng: new SeededRng(11) })
+    const hooksOpen = hooksForWeapon(tesla.keywords)
+    const hooksCover = [...hooksForWeapon(tesla.keywords), benefitOfCover()]
+    const rOpen = simulate(attacker, [tesla], defender, openField(), hooksOpen, { iterations: 20000, rng: new SeededRng(11) })
+    const rCover = simulate(attacker, [tesla], defender, openField(), hooksCover, { iterations: 20000, rng: new SeededRng(11) })
     expect(rCover.meanModelsKilled).toBeLessThan(rOpen.meanModelsKilled)
   })
 

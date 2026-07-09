@@ -1,14 +1,14 @@
 import type { ModifierHooks } from '../engine/modifiers'
 
+/**
+ * 11th-edition Benefit of Cover (core rule 13.08): worsen the attack's BS by 1,
+ * i.e. add 1 to the hit target. This is a HIT modifier, not a save modifier
+ * (that was 10th edition). Include this hook only when the engagement resolver
+ * determines the defender has the benefit of cover. The +/-1 cap in
+ * buildBundle.hitTarget prevents it stacking beyond the rules limit.
+ */
 export function benefitOfCover(): ModifierHooks {
   return {
-    onSaveTarget: (target, ctx) => {
-      if (ctx.context.defenderTerrain.obscured === 'none') return target
-      const baseSave = ctx.defender.save
-      const ap = ctx.weapon.ap
-      // Core exception: models with a save of 3+ or better gain no benefit vs AP 0.
-      if (baseSave <= 3 && ap === 0) return target
-      return Math.max(2, target - 1)
-    },
+    onHitTarget: (target) => target + 1,
   }
 }
