@@ -19,6 +19,12 @@ describe('resolveEngagement', () => {
   it('a vehicle within a terrain area does NOT get trigger-A cover', () => {
     expect(resolveEngagement(unit(['VEHICLE']), ctx({ withinTerrainArea: 'light' }))).toEqual({ visible: true, hasCover: false })
   })
+  it('infantry in EXPOSED terrain gets NO cover (only light/dense grant cover)', () => {
+    expect(resolveEngagement(unit(['INFANTRY']), ctx({ withinTerrainArea: 'exposed' }))).toEqual({ visible: true, hasCover: false })
+  })
+  it('infantry within a DENSE terrain area gets cover', () => {
+    expect(resolveEngagement(unit(['INFANTRY']), ctx({ withinTerrainArea: 'dense' }))).toEqual({ visible: true, hasCover: true })
+  })
   it('partial obscuring gives cover but stays visible (13.08 trigger B)', () => {
     expect(resolveEngagement(unit(['VEHICLE']), ctx({ obscured: 'partial' }))).toEqual({ visible: true, hasCover: true })
   })

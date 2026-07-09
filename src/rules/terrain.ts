@@ -16,8 +16,11 @@ export function resolveEngagement(defender: Unit, context: DuelContext): Engagem
   if (sit.obscured === 'full') visible = false // Obscuring 13.10 / Solid 13.11
   if (sit.hiddenEligible && range > 15) visible = false // Hidden 13.09
 
+  // Exposed terrain (craters/debris) grants NO cover; only Light and Dense do (13.03-13.05).
+  const grantsCover = sit.withinTerrainArea === 'light' || sit.withinTerrainArea === 'dense'
+
   let hasCover = false
-  if (coverEligibleKeyword && sit.withinTerrainArea !== undefined) hasCover = true // 13.08 trigger A
+  if (coverEligibleKeyword && grantsCover) hasCover = true // 13.08 trigger A
   if (sit.obscured !== 'none') hasCover = true // 13.08 trigger B (not fully visible)
 
   return { visible, hasCover }
