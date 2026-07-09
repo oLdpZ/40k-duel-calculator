@@ -2,6 +2,8 @@ import type { Unit } from '../domain/types'
 import { loadUnit } from '../data/loader'
 import macrocytesJson from '../data/factions/necrons/canoptek-macrocytes.json'
 import crawlersJson from '../data/factions/necrons/canoptek-tomb-crawlers.json'
+import voidDragonJson from '../data/factions/necrons/ctan-void-dragon.json'
+import overlordJson from '../data/factions/necrons/overlord.json'
 import genericJson from '../data/factions/generic/infantry.json'
 
 export interface CatalogEntry {
@@ -14,6 +16,8 @@ export interface CatalogEntry {
 export const CATALOG: CatalogEntry[] = [
   { key: 'macrocytes', unit: loadUnit(macrocytesJson) },
   { key: 'crawlers', unit: loadUnit(crawlersJson) },
+  { key: 'voidDragon', unit: loadUnit(voidDragonJson) },
+  { key: 'overlord', unit: loadUnit(overlordJson) },
   { key: 'defender', unit: loadUnit(genericJson) },
 ]
 

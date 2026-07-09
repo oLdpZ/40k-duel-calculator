@@ -127,3 +127,13 @@ describe('weaponKeywordHooks scopes Anti/Devastating per weapon', () => {
     expect(bundle.woundCritTarget(ctxFor(plain))).toBe(6)
   })
 })
+
+describe('new Necron datasheets', () => {
+  it('Void Dragon spear has Anti-Vehicle; Overlord warscythe has Devastating Wounds', () => {
+    const vd = unitByKey('voidDragon')
+    const spear = vd.weapons.find((w) => w.name.startsWith('Spear'))!
+    expect(spear.keywords).toContainEqual({ name: 'ANTI', target: 'VEHICLE', value: 2 })
+    const ovl = unitByKey('overlord')
+    expect(ovl.weapons[0]!.keywords).toContainEqual({ name: 'DEVASTATING_WOUNDS', value: undefined, target: undefined })
+  })
+})
