@@ -8,6 +8,7 @@ import {
   previewEngagement,
   runDuel,
   withModelCount,
+  keywordChipLabel,
   MIN_MODELS,
   MAX_MODELS,
   type Mode,
@@ -23,12 +24,6 @@ const BRONZE = '#b0824a'
 
 const clip = (px: number) =>
   `polygon(0 0,calc(100% - ${px}px) 0,100% ${px}px,100% 100%,${px}px 100%,0 calc(100% - ${px}px))`
-
-const KW_LABEL: Record<string, string> = {
-  LETHAL_HITS: 'LETHAL',
-  SUSTAINED_HITS: 'SUSTAINED',
-  TWIN_LINKED: 'TWIN-LINKED',
-}
 
 function fmt(n: number, d: number): string {
   const r = Math.round(n * 10 ** d) / 10 ** d
@@ -232,8 +227,7 @@ export default function App() {
                                 key={k.name}
                                 style={{ fontSize: 8.5, color: BRONZE, border: '1px solid #4a3a1f', padding: '1px 5px', letterSpacing: '0.5px', fontWeight: 600 }}
                               >
-                                {KW_LABEL[k.name] ?? k.name}
-                                {k.value ? ' ' + k.value : ''}
+                                {keywordChipLabel(k)}
                               </span>
                             ))}
                           </span>

@@ -8,6 +8,7 @@ import {
   runDuel,
   withModelCount,
   weaponKeywordHooks,
+  keywordChipLabel,
 } from '../src/ui/duel'
 import { buildBundle } from '../src/engine/modifiers'
 import type { RollContext } from '../src/engine/modifiers'
@@ -135,5 +136,15 @@ describe('new Necron datasheets', () => {
     expect(spear.keywords).toContainEqual({ name: 'ANTI', target: 'VEHICLE', value: 2 })
     const ovl = unitByKey('overlord')
     expect(ovl.weapons[0]!.keywords).toContainEqual({ name: 'DEVASTATING_WOUNDS', value: undefined, target: undefined })
+  })
+})
+
+describe('keywordChipLabel', () => {
+  it('formats each keyword', () => {
+    expect(keywordChipLabel({ name: 'LETHAL_HITS' })).toBe('LETHAL')
+    expect(keywordChipLabel({ name: 'SUSTAINED_HITS', value: 2 })).toBe('SUSTAINED 2')
+    expect(keywordChipLabel({ name: 'TWIN_LINKED' })).toBe('TWIN-LINKED')
+    expect(keywordChipLabel({ name: 'ANTI', target: 'VEHICLE', value: 2 })).toBe('ANTI-VEHICLE 2+')
+    expect(keywordChipLabel({ name: 'DEVASTATING_WOUNDS' })).toBe('DEV WOUNDS')
   })
 })

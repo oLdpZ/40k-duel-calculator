@@ -1,4 +1,4 @@
-import type { Unit, DuelContext, TerrainCategory, WeaponProfile } from '../domain/types'
+import type { Unit, DuelContext, TerrainCategory, WeaponProfile, WeaponKeyword } from '../domain/types'
 import type { ModifierHooks, HitContribution } from '../engine/modifiers'
 import { simulateEngagement, NotEngageableError } from '../engine/engagement'
 import { hooksForWeapon } from '../rules/keywords'
@@ -117,5 +117,16 @@ export function runDuel(
   } catch (e) {
     if (e instanceof NotEngageableError) return { kind: 'invisible' }
     throw e
+  }
+}
+
+export function keywordChipLabel(k: WeaponKeyword): string {
+  switch (k.name) {
+    case 'LETHAL_HITS': return 'LETHAL'
+    case 'SUSTAINED_HITS': return `SUSTAINED${k.value ? ' ' + k.value : ''}`
+    case 'TWIN_LINKED': return 'TWIN-LINKED'
+    case 'ANTI': return `ANTI-${(k.target ?? '').toUpperCase()} ${k.value ?? 6}+`
+    case 'DEVASTATING_WOUNDS': return 'DEV WOUNDS'
+    default: return k.name
   }
 }
