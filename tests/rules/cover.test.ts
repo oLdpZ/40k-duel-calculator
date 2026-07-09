@@ -7,7 +7,7 @@ function rc(cover: boolean, save: number, ap: number): RollContext {
     attacker: { name: '', models: [], weapons: [], keywords: [] },
     weapon: { name: '', kind: 'ranged', range: 24, attacks: '1', skill: 3, strength: 4, ap, damage: '1', keywords: [] },
     defender: { toughness: 4, save, wounds: 1, objectiveControl: 1 },
-    context: { attackerTerrain: { cover: false }, defenderTerrain: { cover } },
+    context: { defenderTerrain: { obscured: cover ? 'partial' : 'none', hiddenEligible: false } },
   }
 }
 

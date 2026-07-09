@@ -33,14 +33,25 @@ export interface Unit {
   keywords: string[]
 }
 
-export interface TerrainState {
-  cover: boolean
+export type TerrainCategory = 'exposed' | 'light' | 'dense'
+
+/** The defender's terrain situation for one duel, at the level a player/UI can
+ *  state without geometry. `obscured`: 'partial' => cover but visible; 'full' =>
+ *  not visible (Obscuring/Solid). */
+export interface DefenderTerrainSituation {
+  withinTerrainArea?: TerrainCategory
+  obscured: 'none' | 'partial' | 'full'
+  hiddenEligible: boolean
 }
 
 export interface DuelContext {
-  attackerTerrain: TerrainState
-  defenderTerrain: TerrainState
+  defenderTerrain: DefenderTerrainSituation
+  rangeToTarget?: number // inches attacker->defender, for Hidden (15") checks
   extraModifiers?: string[]
+}
+
+export function openField(): DuelContext {
+  return { defenderTerrain: { obscured: 'none', hiddenEligible: false } }
 }
 
 export function parseSkill(s: string): number {
