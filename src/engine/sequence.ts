@@ -1,0 +1,92 @@
+import { Rng, parseExpr, rollExpr } from '../domain/dice'
+import type { Unit, WeaponProfile, Model, DuelContext } from '../domain/types'
+import type { ModifierBundle, RollContext } from './modifiers'
+
+export interface DefenderState {
+  models: number // models still alive
+  woundsOnCurrent: number // wounds already suffered by the front model
+  modelWounds: number // wounds characteristic of each model
+  killed: number
+  woundsDealt: number
+}
+
+export function woundTargetFor(strength: number, toughness: number): number {
+  if (strength >= toughness * 2) return 2
+  if (strength > toughness) return 3
+  if (strength === toughness) return 4
+  if (strength * 2 <= toughness) return 6
+  return 5
+}
+
+function saveTargetFor(model: Model, weaponAp: number, bundle: ModifierBundle, rc: RollContext): number {
+  const armour = model.save + weaponAp // ap stored as positive magnitude
+  const best = model.invuln !== undefined ? Math.min(armour, model.invuln) : armour
+  return bundle.saveTarget(best, rc)
+}
+
+function applyDamage(state: DefenderState, damage: number): void {
+  let remaining = damage
+  while (remaining > 0 && state.models > 0) {
+    const left = state.modelWounds - state.woundsOnCurrent
+    if (remaining >= left) {
+      // model dies; excess damage does NOT spill to the next model
+      state.models -= 1
+      state.killed += 1
+      state.woundsDealt += left
+      state.woundsOnCurrent = 0
+      remaining = 0 // damage does not carry over between models
+    } else {
+      state.woundsOnCurrent += remaining
+      state.woundsDealt += remaining
+      remaining = 0
+    }
+  }
+}
+
+export function resolveWeaponAttacks(
+  attacker: Unit,
+  weapon: WeaponProfile,
+  defender: Model,
+  state: DefenderState,
+  bundle: ModifierBundle,
+  context: DuelContext,
+  rng: Rng,
+): void {
+  const rc: RollContext = { attacker, weapon, defender, context }
+  const attacks = rollExpr(parseExpr(weapon.attacks), rng)
+  const damageExpr = parseExpr(weapon.damage)
+  const woundTarget = bundle.woundTarget(woundTargetFor(weapon.strength, defender.toughness), rc)
+
+  for (let a = 0; a < attacks; a++) {
+    if (state.models <= 0) return
+    const hitRoll = rng.nextInt(6)
+    const hitSuccess = hitRoll === 6 || (hitRoll !== 1 && hitRoll >= weapon.skill)
+    if (!hitSuccess) continue
+    const { hits, autoWound } = bundle.hitRoll(hitRoll, rc)
+
+    for (let h = 0; h < hits; h++) {
+      let wounded = autoWound
+      if (!wounded) {
+        const woundRoll = rng.nextInt(6)
+        wounded = woundRoll === 6 || (woundRoll !== 1 && woundRoll >= woundTarget)
+      }
+      if (!wounded) continue
+
+      const saveRoll = rng.nextInt(6)
+      const saveTarget = saveTargetFor(defender, weapon.ap, bundle, rc)
+      const saved = saveRoll !== 1 && saveRoll >= saveTarget
+      if (saved) continue
+
+      let dmg = rollExpr(damageExpr, rng)
+      if (defender.feelNoPain !== undefined) {
+        let prevented = 0
+        for (let d = 0; d < dmg; d++) {
+          if (rng.nextInt(6) >= defender.feelNoPain) prevented++
+        }
+        dmg -= prevented
+      }
+      if (dmg > 0) applyDamage(state, dmg)
+      if (state.models <= 0) return
+    }
+  }
+}
