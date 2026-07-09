@@ -1,1 +1,11 @@
-export {} // Plan 2 replaces this with the React UI.
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './ui/App'
+
+const root = document.getElementById('root')
+if (!root) throw new Error('Root element #root not found')
+createRoot(root).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
