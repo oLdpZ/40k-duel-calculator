@@ -7,7 +7,11 @@ import {
   previewEngagement,
   runDuel,
   withModelCount,
+  weaponKeywordHooks,
 } from '../src/ui/duel'
+import { buildBundle } from '../src/engine/modifiers'
+import type { RollContext } from '../src/engine/modifiers'
+import type { WeaponProfile } from '../src/domain/types'
 
 describe('buildContext', () => {
   it('maps terrain state onto the DuelContext', () => {
@@ -107,5 +111,19 @@ describe('runDuel', () => {
       expect(out.result.meanModelsKilled).toBeGreaterThanOrEqual(0)
       expect(out.result.killDistribution.length).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('weaponKeywordHooks scopes Anti/Devastating per weapon', () => {
+  const dev: WeaponProfile = { name: 'Dev', kind: 'melee', range: 'melee', attacks: '4', skill: 2, strength: 8, ap: 3, damage: '2', keywords: [{ name: 'DEVASTATING_WOUNDS' }, { name: 'ANTI', target: 'VEHICLE', value: 2 }] }
+  const plain: WeaponProfile = { name: 'Plain', kind: 'melee', range: 'melee', attacks: '4', skill: 3, strength: 4, ap: 0, damage: '1', keywords: [] }
+  const bundle = buildBundle(weaponKeywordHooks([dev, plain]))
+  const ctxFor = (w: WeaponProfile): RollContext => ({ weapon: w, defenderKeywords: ['VEHICLE'] } as unknown as RollContext)
+
+  it('applies to the Dev weapon but not the plain one', () => {
+    expect(bundle.devastating(ctxFor(dev))).toBe(true)
+    expect(bundle.woundCritTarget(ctxFor(dev))).toBe(2)
+    expect(bundle.devastating(ctxFor(plain))).toBe(false)
+    expect(bundle.woundCritTarget(ctxFor(plain))).toBe(6)
   })
 })
