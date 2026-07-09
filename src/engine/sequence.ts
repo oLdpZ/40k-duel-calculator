@@ -52,7 +52,7 @@ export function resolveWeaponAttacks(
   context: DuelContext,
   rng: Rng,
 ): void {
-  const rc: RollContext = { attacker, weapon, defender, context }
+  const rc: RollContext = { attacker, weapon, defender, defenderKeywords: [], context }
   const attacks = rollExpr(parseExpr(weapon.attacks), rng)
   const damageExpr = parseExpr(weapon.damage)
   const woundTarget = bundle.woundTarget(woundTargetFor(weapon.strength, defender.toughness), rc)
