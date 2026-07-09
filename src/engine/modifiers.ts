@@ -24,12 +24,14 @@ export interface HitContribution {
 
 export interface ModifierHooks {
   onHitRoll?(natural: number, ctx: RollContext): HitContribution
+  onHitTarget?(target: number, ctx: RollContext): number
   onWoundTarget?(target: number, ctx: RollContext): number
   onSaveTarget?(target: number, ctx: RollContext): number
 }
 
 export interface ModifierBundle {
   hitRoll(natural: number, ctx: RollContext): HitOutcome
+  hitTarget(base: number, ctx: RollContext): number
   woundTarget(base: number, ctx: RollContext): number
   saveTarget(base: number, ctx: RollContext): number
 }
@@ -53,6 +55,14 @@ export function buildBundle(hooks: ModifierHooks[]): ModifierBundle {
         normalHits: (critAutoWound ? 0 : 1) + extraHits,
         autoWoundHits: critAutoWound ? 1 : 0,
       }
+    },
+    hitTarget(base, ctx) {
+      let t = base
+      for (const h of hooks) if (h.onHitTarget) t = h.onHitTarget(t, ctx)
+      // Core rule: cumulative hit-roll modifiers are capped at +/-1 total.
+      const capped = Math.max(base - 1, Math.min(base + 1, t))
+      // A hit roll never needs better than 2+ (an unmodified natural 6 always hits).
+      return Math.max(2, capped)
     },
     woundTarget(base, ctx) {
       let t = base

@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { simulate } from '../../src/engine/simulate'
 import { SeededRng } from '../../src/domain/dice'
-import type { Unit, WeaponProfile, Model, DuelContext } from '../../src/domain/types'
+import type { Unit, WeaponProfile, Model } from '../../src/domain/types'
+import { openField } from '../../src/domain/types'
 
-const context: DuelContext = { attackerTerrain: { cover: false }, defenderTerrain: { cover: false } }
+const context = openField()
 
 function unit(name: string, model: Model, count: number, weapons: WeaponProfile[]): Unit {
   return { name, models: Array.from({ length: count }, () => ({ ...model })), weapons, keywords: [] }

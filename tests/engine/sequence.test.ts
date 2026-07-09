@@ -2,7 +2,8 @@ import { describe, it, expect } from 'vitest'
 import { resolveWeaponAttacks, DefenderState, woundTargetFor } from '../../src/engine/sequence'
 import { buildBundle } from '../../src/engine/modifiers'
 import { SeededRng } from '../../src/domain/dice'
-import type { Unit, WeaponProfile, Model, DuelContext } from '../../src/domain/types'
+import type { Unit, WeaponProfile, Model } from '../../src/domain/types'
+import { openField } from '../../src/domain/types'
 
 describe('woundTargetFor', () => {
   it('applies the S vs T table', () => {
@@ -15,7 +16,7 @@ describe('woundTargetFor', () => {
 })
 
 const attacker: Unit = { name: 'A', models: [], weapons: [], keywords: [] }
-const context: DuelContext = { attackerTerrain: { cover: false }, defenderTerrain: { cover: false } }
+const context = openField()
 
 describe('resolveWeaponAttacks', () => {
   it('a strong reliable weapon eventually kills a weak model', () => {
@@ -39,5 +40,21 @@ describe('resolveWeaponAttacks', () => {
     const state: DefenderState = { models: 3, woundsOnCurrent: 0, modelWounds: 1, killed: 0, woundsDealt: 0 }
     resolveWeaponAttacks(attacker, weapon, defender, state, buildBundle([]), context, new SeededRng(9))
     expect(state.killed).toBe(3)
+  })
+})
+
+describe('hit modifiers affect the sequence', () => {
+  const attacker: Unit = { name: 'A', models: [], weapons: [], keywords: [] }
+  const context = openField()
+  const weapon: WeaponProfile = { name: 'g', kind: 'ranged', range: 24, attacks: '200', skill: 4, strength: 8, ap: 3, damage: '1', keywords: [] }
+  const defender: Model = { toughness: 4, save: 6, wounds: 1, objectiveControl: 1 }
+  function run(hooks: Parameters<typeof buildBundle>[0]): number {
+    const state: DefenderState = { models: 400, woundsOnCurrent: 0, modelWounds: 1, killed: 0, woundsDealt: 0 }
+    resolveWeaponAttacks(attacker, weapon, defender, state, buildBundle(hooks), context, new SeededRng(4))
+    return state.killed
+  }
+  it('a worsen-BS (+1 target) hook produces fewer kills than no modifier', () => {
+    const worse = { onHitTarget: (t: number) => t + 1 }
+    expect(run([worse])).toBeLessThan(run([]))
   })
 })

@@ -34,3 +34,26 @@ describe('buildBundle', () => {
     expect(b.hitRoll(3, ctx)).toEqual({ normalHits: 1, autoWoundHits: 0 })
   })
 })
+
+describe('hitTarget with the +/-1 cap', () => {
+  const ctx = {} as RollContext
+  it('passes the base through with no hooks', () => {
+    expect(buildBundle([]).hitTarget(3, ctx)).toBe(3)
+  })
+  it('applies a single +1-to-hit (lower target) and a single worsen (raise target)', () => {
+    const better: ModifierHooks = { onHitTarget: (t) => t - 1 }
+    const worse: ModifierHooks = { onHitTarget: (t) => t + 1 }
+    expect(buildBundle([better]).hitTarget(4, ctx)).toBe(3)
+    expect(buildBundle([worse]).hitTarget(4, ctx)).toBe(5)
+  })
+  it('caps cumulative modifiers at +/-1 total', () => {
+    const worse: ModifierHooks = { onHitTarget: (t) => t + 1 }
+    expect(buildBundle([worse, worse, worse]).hitTarget(4, ctx)).toBe(5) // not 7
+    const better: ModifierHooks = { onHitTarget: (t) => t - 1 }
+    expect(buildBundle([better, better]).hitTarget(4, ctx)).toBe(3) // not 2
+  })
+  it('never floors below 2', () => {
+    const better: ModifierHooks = { onHitTarget: (t) => t - 1 }
+    expect(buildBundle([better]).hitTarget(2, ctx)).toBe(2)
+  })
+})

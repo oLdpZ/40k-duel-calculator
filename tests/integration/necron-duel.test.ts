@@ -7,13 +7,14 @@ import { SeededRng } from '../../src/domain/dice'
 import macrocytes from '../../src/data/factions/necrons/canoptek-macrocytes.json'
 import crawlers from '../../src/data/factions/necrons/canoptek-tomb-crawlers.json'
 import type { DuelContext } from '../../src/domain/types'
+import { openField } from '../../src/domain/types'
 
 describe('Necron duel end-to-end', () => {
   it('Macrocytes tesla casters into their own kind produce a sane, in-range result', () => {
     const attacker = loadUnit(macrocytes)
     const defender = loadUnit(macrocytes) // 5x T3 W1 Sv4+
     const tesla = attacker.weapons.find((w) => w.name === 'Tesla caster')!
-    const context: DuelContext = { attackerTerrain: { cover: false }, defenderTerrain: { cover: false } }
+    const context = openField()
     const r = simulate(attacker, [tesla], defender, context, hooksForWeapon(tesla.keywords), {
       iterations: 20000, rng: new SeededRng(2026),
     })
@@ -27,11 +28,10 @@ describe('Necron duel end-to-end', () => {
     const attacker = loadUnit(macrocytes)
     const defender = loadUnit(macrocytes)
     const tesla = attacker.weapons.find((w) => w.name === 'Tesla caster')!
-    const hooks = [...hooksForWeapon(tesla.keywords), benefitOfCover()]
-    const open: DuelContext = { attackerTerrain: { cover: false }, defenderTerrain: { cover: false } }
-    const inCover: DuelContext = { attackerTerrain: { cover: false }, defenderTerrain: { cover: true } }
-    const rOpen = simulate(attacker, [tesla], defender, open, hooks, { iterations: 20000, rng: new SeededRng(11) })
-    const rCover = simulate(attacker, [tesla], defender, inCover, hooks, { iterations: 20000, rng: new SeededRng(11) })
+    const hooksOpen = hooksForWeapon(tesla.keywords)
+    const hooksCover = [...hooksForWeapon(tesla.keywords), benefitOfCover()]
+    const rOpen = simulate(attacker, [tesla], defender, openField(), hooksOpen, { iterations: 20000, rng: new SeededRng(11) })
+    const rCover = simulate(attacker, [tesla], defender, openField(), hooksCover, { iterations: 20000, rng: new SeededRng(11) })
     expect(rCover.meanModelsKilled).toBeLessThan(rOpen.meanModelsKilled)
   })
 
@@ -40,7 +40,7 @@ describe('Necron duel end-to-end', () => {
     const swarmDef = loadUnit(macrocytes)
     const crawlerDef = loadUnit(crawlers)
     const tesla = attacker.weapons.find((w) => w.name === 'Tesla caster')!
-    const ctx: DuelContext = { attackerTerrain: { cover: false }, defenderTerrain: { cover: false } }
+    const ctx: DuelContext = openField()
     const hooks = hooksForWeapon(tesla.keywords)
     const vsSwarm = simulate(attacker, [tesla], swarmDef, ctx, hooks, { iterations: 20000, rng: new SeededRng(5) })
     const vsCrawler = simulate(attacker, [tesla], crawlerDef, ctx, hooks, { iterations: 20000, rng: new SeededRng(5) })

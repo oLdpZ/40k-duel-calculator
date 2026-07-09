@@ -1,0 +1,6 @@
+[
+  { "name": "Crater", "category": "exposed" },
+  { "name": "Barricade", "category": "light" },
+  { "name": "Ruins", "category": "dense" },
+  { "name": "Woods", "category": "dense" }
+]
