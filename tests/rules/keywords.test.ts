@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { sustainedHits, lethalHits, twinLinked, hooksForWeapon } from '../../src/rules/keywords'
+import { sustainedHits, lethalHits, twinLinked, hooksForWeapon, anti, devastatingWounds } from '../../src/rules/keywords'
 import type { RollContext } from '../../src/engine/modifiers'
 
 const ctx = {} as RollContext
@@ -23,5 +23,22 @@ describe('weapon keyword modifiers', () => {
   it('maps a keyword list to hooks', () => {
     const hooks = hooksForWeapon([{ name: 'SUSTAINED_HITS', value: 1 }, { name: 'LETHAL_HITS' }])
     expect(hooks).toHaveLength(2)
+  })
+})
+
+describe('anti() / devastatingWounds()', () => {
+  const vs = (kw: string[]) => ({ defenderKeywords: kw } as unknown as RollContext)
+  it('anti lowers the crit-wound target only vs a matching keyword', () => {
+    const h = anti('VEHICLE', 2)
+    expect(h.onWoundCritTarget!(6, vs(['vehicle', 'necrons']))).toBe(2) // case-insensitive
+    expect(h.onWoundCritTarget!(6, vs(['INFANTRY']))).toBe(6)
+  })
+  it('devastatingWounds is always true', () => {
+    expect(devastatingWounds().devastatingWounds!(vs([]))).toBe(true)
+  })
+  it('hooksForWeapon wires ANTI and DEVASTATING_WOUNDS', () => {
+    const hooks = hooksForWeapon([{ name: 'ANTI', target: 'VEHICLE', value: 2 }, { name: 'DEVASTATING_WOUNDS' }])
+    expect(hooks.some((h) => h.onWoundCritTarget)).toBe(true)
+    expect(hooks.some((h) => h.devastatingWounds)).toBe(true)
   })
 })
