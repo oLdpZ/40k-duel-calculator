@@ -146,3 +146,43 @@ describe('rules verification — cumulative hit modifiers capped at ±1', () => 
     expectClose(meanKilled(attackerWith([w]), [w], def, hooks), exp, '+1 cancels cover')
   })
 })
+
+describe('rules verification — Anti-X and Devastating Wounds', () => {
+  it('Anti-X makes more wounds crit vs a matching target (auto-wound), nothing vs a non-matching one', () => {
+    // S3 vs T6 normally wounds on 6+ (1/6). Anti-VEHICLE 2+ -> every non-1 roll is a crit wound (auto-wounds).
+    const w = weapon({ strength: 3, keywords: [{ name: 'ANTI', target: 'VEHICLE', value: 2 }] })
+    const vehicle = { ...defenderOf({ toughness: 6, save: 5 }), keywords: ['VEHICLE'] }
+    const infantry = { ...defenderOf({ toughness: 6, save: 5 }), keywords: ['INFANTRY'] }
+    // vs VEHICLE: wound prob ~ P(roll>=2) = 5/6; vs INFANTRY: unchanged 1/6.
+    const expVeh = A * pHit(3) * (5 / 6) * pFail(saveTarget(5, 0))
+    const expInf = A * pHit(3) * pWound(3, 6) * pFail(saveTarget(5, 0))
+    expectClose(meanKilled(attackerWith([w]), [w], vehicle, weaponKeywordHooks([w])), expVeh, 'anti vs vehicle')
+    expectClose(meanKilled(attackerWith([w]), [w], infantry, weaponKeywordHooks([w])), expInf, 'anti vs infantry')
+  })
+
+  it('Devastating Wounds mortals bypass even a 2+ save', () => {
+    // Only natural-6 wounds are crits here (no Anti). Those become mortals (no save); non-crit wounds are saved by 2+.
+    const w = weapon({ strength: 4, keywords: [{ name: 'DEVASTATING_WOUNDS' }] })
+    const def = defenderOf({ toughness: 4, save: 2 }) // 2+ armour saves almost everything normal
+    // crit wounds = natural 6 = 1/6 of hits; they wound and deal 1 mortal each (no save). Non-crit wounds mostly saved.
+    const critMortals = A * pHit(3) * (1 / 6) // nat-6 wounds -> 1 mortal each (D1)
+    const normalThrough = A * pHit(3) * (pWound(4, 4) - 1 / 6) * pFail(saveTarget(2, 0))
+    const exp = critMortals + normalThrough
+    expectClose(meanKilled(attackerWith([w]), [w], def, weaponKeywordHooks([w])), exp, 'dev wounds bypass 2+')
+  })
+
+  it('Anti + Devastating together: every crit vs the target becomes a mortal', () => {
+    // Anti-VEHICLE 2+ -> non-1 wound rolls crit -> Dev Wounds -> mortals (no save), D1.
+    const w = weapon({ strength: 3, keywords: [{ name: 'ANTI', target: 'VEHICLE', value: 2 }, { name: 'DEVASTATING_WOUNDS' }] })
+    const def = { ...defenderOf({ toughness: 6, save: 2 }), keywords: ['VEHICLE'] }
+    const exp = A * pHit(3) * (5 / 6) // ~5/6 of hits crit -> 1 mortal each, saves bypassed
+    expectClose(meanKilled(attackerWith([w]), [w], def, weaponKeywordHooks([w])), exp, 'anti+dev mortals')
+  })
+
+  it('FNP reduces Devastating mortals', () => {
+    const w = weapon({ strength: 3, keywords: [{ name: 'ANTI', target: 'VEHICLE', value: 2 }, { name: 'DEVASTATING_WOUNDS' }] })
+    const def = { ...defenderOf({ toughness: 6, save: 7, feelNoPain: 5 }), keywords: ['VEHICLE'] }
+    const exp = A * pHit(3) * (5 / 6) * (1 - (7 - 5) / 6) // FNP 5+ prevents 1/3
+    expectClose(meanKilled(attackerWith([w]), [w], def, weaponKeywordHooks([w])), exp, 'fnp vs mortals')
+  })
+})
