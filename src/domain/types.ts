@@ -1,8 +1,14 @@
-export type WeaponKeywordName = 'SUSTAINED_HITS' | 'LETHAL_HITS' | 'TWIN_LINKED'
+export type WeaponKeywordName =
+  | 'SUSTAINED_HITS'
+  | 'LETHAL_HITS'
+  | 'TWIN_LINKED'
+  | 'ANTI'
+  | 'DEVASTATING_WOUNDS'
 
 export interface WeaponKeyword {
   name: WeaponKeywordName
   value?: number
+  target?: string // for ANTI: the target keyword, e.g. 'VEHICLE'
 }
 
 export interface WeaponProfile {

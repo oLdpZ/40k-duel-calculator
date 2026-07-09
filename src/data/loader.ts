@@ -25,7 +25,7 @@ export function loadUnit(json: unknown): Unit {
   }
 
   const weapons: WeaponProfile[] = (req(raw.weapons, 'weapons') as any[]).map((rw) => {
-    const keywords: WeaponKeyword[] = (rw.keywords ?? []).map((k: any) => ({ name: k.name, value: k.value }))
+    const keywords: WeaponKeyword[] = (rw.keywords ?? []).map((k: any) => ({ name: k.name, value: k.value, target: k.target }))
     const w: WeaponProfile = {
       name: req(rw.name, 'weapon.name'),
       kind: req(rw.kind, 'weapon.kind'),

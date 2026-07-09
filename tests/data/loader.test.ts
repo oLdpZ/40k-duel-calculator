@@ -17,3 +17,20 @@ describe('loadUnit', () => {
     expect(() => loadUnit({ models: [], weapons: [], keywords: [] })).toThrow()
   })
 })
+
+describe('loadUnit keyword fields', () => {
+  it('preserves Anti target+value and Devastating Wounds', () => {
+    const u = loadUnit({
+      name: 'X', models: [{ toughness: 4, save: '3+', wounds: 1, objectiveControl: 1 }],
+      weapons: [{
+        name: 'W', kind: 'melee', range: 'melee', attacks: '4', skill: '2+', strength: 8, ap: -3, damage: '2',
+        keywords: [{ name: 'ANTI', target: 'VEHICLE', value: 2 }, { name: 'DEVASTATING_WOUNDS' }],
+      }],
+      keywords: ['CHARACTER'],
+    })
+    expect(u.weapons[0]!.keywords).toEqual([
+      { name: 'ANTI', target: 'VEHICLE', value: 2 },
+      { name: 'DEVASTATING_WOUNDS', value: undefined, target: undefined },
+    ])
+  })
+})
