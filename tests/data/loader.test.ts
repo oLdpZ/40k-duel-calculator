@@ -7,11 +7,11 @@ describe('loadUnit', () => {
     const u = loadUnit(macrocytes)
     expect(u.name).toBe('Canoptek Macrocytes')
     expect(u.models).toHaveLength(5)
-    expect(u.models[0].save).toBe(4)
+    expect(u.models[0]!.save).toBe(4)
     const gauss = u.weapons.find((w) => w.name === 'Gauss scalpel')!
     expect(gauss.ap).toBe(1) // magnitude of -1
     expect(gauss.skill).toBe(4)
-    expect(gauss.keywords[0].name).toBe('LETHAL_HITS')
+    expect(gauss.keywords[0]!.name).toBe('LETHAL_HITS')
   })
   it('throws on missing name', () => {
     expect(() => loadUnit({ models: [], weapons: [], keywords: [] })).toThrow()
