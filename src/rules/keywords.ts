@@ -21,12 +21,26 @@ export function twinLinked(): ModifierHooks {
   }
 }
 
+export function anti(target: string, n: number): ModifierHooks {
+  const T = target.toUpperCase()
+  return {
+    onWoundCritTarget: (base, ctx) =>
+      ctx.defenderKeywords.some((k) => k.toUpperCase() === T) ? Math.min(base, n) : base,
+  }
+}
+
+export function devastatingWounds(): ModifierHooks {
+  return { devastatingWounds: () => true }
+}
+
 export function hooksForWeapon(keywords: WeaponKeyword[]): ModifierHooks[] {
   const hooks: ModifierHooks[] = []
   for (const k of keywords) {
     if (k.name === 'SUSTAINED_HITS') hooks.push(sustainedHits(k.value ?? 1))
     else if (k.name === 'LETHAL_HITS') hooks.push(lethalHits())
     else if (k.name === 'TWIN_LINKED') hooks.push(twinLinked())
+    else if (k.name === 'ANTI') hooks.push(anti(k.target ?? '', k.value ?? 6))
+    else if (k.name === 'DEVASTATING_WOUNDS') hooks.push(devastatingWounds())
   }
   return hooks
 }

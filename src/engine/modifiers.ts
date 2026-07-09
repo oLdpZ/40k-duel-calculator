@@ -4,6 +4,7 @@ export interface RollContext {
   attacker: Unit
   weapon: WeaponProfile
   defender: Model
+  defenderKeywords: string[]
   context: DuelContext
 }
 
@@ -27,6 +28,8 @@ export interface ModifierHooks {
   onHitTarget?(target: number, ctx: RollContext): number
   onWoundTarget?(target: number, ctx: RollContext): number
   onSaveTarget?(target: number, ctx: RollContext): number
+  onWoundCritTarget?(base: number, ctx: RollContext): number
+  devastatingWounds?(ctx: RollContext): boolean
 }
 
 export interface ModifierBundle {
@@ -34,6 +37,8 @@ export interface ModifierBundle {
   hitTarget(base: number, ctx: RollContext): number
   woundTarget(base: number, ctx: RollContext): number
   saveTarget(base: number, ctx: RollContext): number
+  woundCritTarget(ctx: RollContext): number
+  devastating(ctx: RollContext): boolean
 }
 
 export function buildBundle(hooks: ModifierHooks[]): ModifierBundle {
@@ -73,6 +78,15 @@ export function buildBundle(hooks: ModifierHooks[]): ModifierBundle {
       let t = base
       for (const h of hooks) if (h.onSaveTarget) t = h.onSaveTarget(t, ctx)
       return t
+    },
+    woundCritTarget(ctx) {
+      let t = 6
+      for (const h of hooks) if (h.onWoundCritTarget) t = h.onWoundCritTarget(t, ctx)
+      return Math.max(2, t)
+    },
+    devastating(ctx) {
+      for (const h of hooks) if (h.devastatingWounds && h.devastatingWounds(ctx)) return true
+      return false
     },
   }
 }

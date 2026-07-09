@@ -43,20 +43,42 @@ function applyDamage(state: DefenderState, damage: number): void {
   }
 }
 
+export function applyMortalWounds(
+  state: DefenderState,
+  amount: number,
+  feelNoPain: number | undefined,
+  rng: Rng,
+): void {
+  for (let i = 0; i < amount; i++) {
+    if (state.models <= 0) return
+    if (feelNoPain !== undefined && rng.nextInt(6) >= feelNoPain) continue // prevented
+    state.woundsOnCurrent += 1
+    state.woundsDealt += 1
+    if (state.woundsOnCurrent >= state.modelWounds) {
+      state.models -= 1
+      state.killed += 1
+      state.woundsOnCurrent = 0
+    }
+  }
+}
+
 export function resolveWeaponAttacks(
   attacker: Unit,
   weapon: WeaponProfile,
   defender: Model,
+  defenderKeywords: string[],
   state: DefenderState,
   bundle: ModifierBundle,
   context: DuelContext,
   rng: Rng,
 ): void {
-  const rc: RollContext = { attacker, weapon, defender, context }
+  const rc: RollContext = { attacker, weapon, defender, defenderKeywords, context }
   const attacks = rollExpr(parseExpr(weapon.attacks), rng)
   const damageExpr = parseExpr(weapon.damage)
   const woundTarget = bundle.woundTarget(woundTargetFor(weapon.strength, defender.toughness), rc)
   const hitTarget = bundle.hitTarget(weapon.skill, rc)
+  const woundCritTarget = bundle.woundCritTarget(rc)
+  const devastating = bundle.devastating(rc)
 
   for (let a = 0; a < attacks; a++) {
     if (state.models <= 0) return
@@ -69,11 +91,20 @@ export function resolveWeaponAttacks(
     for (let h = 0; h < totalHits; h++) {
       const isAutoWound = h < autoWoundHits
       let wounded = isAutoWound
-      if (!wounded) {
+      let isCritWound = false
+      if (!isAutoWound) {
         const woundRoll = rng.nextInt(6)
-        wounded = woundRoll === 6 || (woundRoll !== 1 && woundRoll >= woundTarget)
+        isCritWound = woundRoll !== 1 && woundRoll >= woundCritTarget
+        wounded = isCritWound || woundRoll === 6 || (woundRoll !== 1 && woundRoll >= woundTarget)
       }
       if (!wounded) continue
+
+      if (isCritWound && devastating) {
+        const mortal = rollExpr(damageExpr, rng)
+        applyMortalWounds(state, mortal, defender.feelNoPain, rng)
+        if (state.models <= 0) return
+        continue // Devastating Wounds: no save roll, attack sequence ends
+      }
 
       const saveRoll = rng.nextInt(6)
       const saveTarget = saveTargetFor(defender, weapon.ap, bundle, rc)

@@ -26,7 +26,7 @@ describe('resolveWeaponAttacks', () => {
     }
     const defender: Model = { toughness: 3, save: 5, wounds: 1, objectiveControl: 1 }
     const state: DefenderState = { models: 5, woundsOnCurrent: 0, modelWounds: 1, killed: 0, woundsDealt: 0 }
-    resolveWeaponAttacks(attacker, weapon, defender, state, buildBundle([]), context, new SeededRng(3))
+    resolveWeaponAttacks(attacker, weapon, defender, [], state, buildBundle([]), context, new SeededRng(3))
     expect(state.killed).toBeGreaterThan(0)
     expect(state.killed).toBeLessThanOrEqual(5)
   })
@@ -38,7 +38,7 @@ describe('resolveWeaponAttacks', () => {
     }
     const defender: Model = { toughness: 3, save: 6, wounds: 1, objectiveControl: 1 }
     const state: DefenderState = { models: 3, woundsOnCurrent: 0, modelWounds: 1, killed: 0, woundsDealt: 0 }
-    resolveWeaponAttacks(attacker, weapon, defender, state, buildBundle([]), context, new SeededRng(9))
+    resolveWeaponAttacks(attacker, weapon, defender, [], state, buildBundle([]), context, new SeededRng(9))
     expect(state.killed).toBe(3)
   })
 })
@@ -50,7 +50,7 @@ describe('hit modifiers affect the sequence', () => {
   const defender: Model = { toughness: 4, save: 6, wounds: 1, objectiveControl: 1 }
   function run(hooks: Parameters<typeof buildBundle>[0]): number {
     const state: DefenderState = { models: 400, woundsOnCurrent: 0, modelWounds: 1, killed: 0, woundsDealt: 0 }
-    resolveWeaponAttacks(attacker, weapon, defender, state, buildBundle(hooks), context, new SeededRng(4))
+    resolveWeaponAttacks(attacker, weapon, defender, [], state, buildBundle(hooks), context, new SeededRng(4))
     return state.killed
   }
   it('a worsen-BS (+1 target) hook produces fewer kills than no modifier', () => {

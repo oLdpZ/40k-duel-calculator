@@ -57,3 +57,22 @@ describe('hitTarget with the +/-1 cap', () => {
     expect(buildBundle([better]).hitTarget(2, ctx)).toBe(2)
   })
 })
+
+describe('woundCritTarget and devastating', () => {
+  const ctx = { defenderKeywords: ['VEHICLE'] } as unknown as import('../../src/engine/modifiers').RollContext
+  it('defaults the crit-wound target to 6 and no devastating', () => {
+    const b = buildBundle([])
+    expect(b.woundCritTarget(ctx)).toBe(6)
+    expect(b.devastating(ctx)).toBe(false)
+  })
+  it('lowers the crit-wound target via a hook, floored at 2', () => {
+    const anti2: ModifierHooks = { onWoundCritTarget: (base) => Math.min(base, 2) }
+    expect(buildBundle([anti2]).woundCritTarget(ctx)).toBe(2)
+    const anti1: ModifierHooks = { onWoundCritTarget: () => 1 }
+    expect(buildBundle([anti1]).woundCritTarget(ctx)).toBe(2) // floor
+  })
+  it('reports devastating when any hook says so', () => {
+    const dev: ModifierHooks = { devastatingWounds: () => true }
+    expect(buildBundle([dev]).devastating(ctx)).toBe(true)
+  })
+})

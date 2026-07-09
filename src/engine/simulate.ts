@@ -39,7 +39,7 @@ export function simulate(
     for (let m = 0; m < attackerModelCount; m++) {
       for (const weapon of weapons) {
         if (state.models <= 0) break
-        resolveWeaponAttacks(attacker, weapon, defenderModel, state, bundle, context, rng)
+        resolveWeaponAttacks(attacker, weapon, defenderModel, defender.keywords, state, bundle, context, rng)
       }
     }
     builder.record(state.killed, state.woundsDealt)

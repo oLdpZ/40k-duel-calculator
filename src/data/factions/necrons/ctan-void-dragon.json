@@ -1,0 +1,11 @@
+{
+  "name": "C'tan Shard of the Void Dragon",
+  "models": [
+    { "toughness": 11, "save": "3+", "invuln": "4+", "feelNoPain": "5+", "wounds": 16, "objectiveControl": 4, "count": 1 }
+  ],
+  "weapons": [
+    { "name": "Spear of the Void Dragon", "kind": "ranged", "range": 12, "attacks": "D3", "skill": "2+", "strength": 8, "ap": -3, "damage": "D6+2", "keywords": [{ "name": "ANTI", "target": "VEHICLE", "value": 2 }] },
+    { "name": "Spear of the Void Dragon – sweep", "kind": "melee", "range": "melee", "attacks": "5", "skill": "2+", "strength": 12, "ap": -4, "damage": "D6+2", "keywords": [{ "name": "ANTI", "target": "VEHICLE", "value": 2 }] }
+  ],
+  "keywords": ["Monster", "C'tan", "Necrons"]
+}
