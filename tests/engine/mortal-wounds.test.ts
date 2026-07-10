@@ -51,6 +51,20 @@ describe('applyMortalWounds — Devastating Wounds one-model cap (11e 24.10)', (
     expect(s.woundsOnCurrent).toBe(0)
     expect(s.models).toBe(2)
   })
+  it('single-model + FNP: a fully-prevented salvo kills nothing (cap not wrongly triggered)', () => {
+    const s = freshState(3, 1)
+    applyMortalWounds(s, 3, 4, fixedRng(6), true) // 6 >= 4 -> every mortal prevented
+    expect(s.killed).toBe(0)
+    expect(s.woundsDealt).toBe(0)
+    expect(s.models).toBe(3)
+  })
+  it('single-model + FNP: unprevented mortals still cap at one model', () => {
+    const s = freshState(3, 1)
+    applyMortalWounds(s, 3, 4, fixedRng(1), true) // 1 < 4 -> none prevented; first kill caps it
+    expect(s.killed).toBe(1)
+    expect(s.woundsDealt).toBe(1) // remaining 2 mortals lost
+    expect(s.models).toBe(2)
+  })
 })
 
 describe('Devastating Wounds via the resolver bypasses saves', () => {
