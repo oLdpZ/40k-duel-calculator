@@ -12,7 +12,8 @@ import {
 } from '../src/ui/duel'
 import { buildBundle } from '../src/engine/modifiers'
 import type { RollContext } from '../src/engine/modifiers'
-import type { WeaponProfile } from '../src/domain/types'
+import { openField } from '../src/domain/types'
+import type { Unit, WeaponProfile } from '../src/domain/types'
 
 describe('buildContext', () => {
   it('maps terrain state onto the DuelContext', () => {
@@ -146,5 +147,30 @@ describe('keywordChipLabel', () => {
     expect(keywordChipLabel({ name: 'TWIN_LINKED' })).toBe('TWIN-LINKED')
     expect(keywordChipLabel({ name: 'ANTI', target: 'VEHICLE', value: 2 })).toBe('ANTI-VEHICLE 2+')
     expect(keywordChipLabel({ name: 'DEVASTATING_WOUNDS' })).toBe('DEV WOUNDS')
+  })
+})
+
+const gun2: WeaponProfile = {
+  name: 'Gun', kind: 'ranged', range: 24, attacks: '10', skill: 3, strength: 4, ap: 0, damage: '1', keywords: [],
+}
+const atk: Unit = { name: 'A', models: [{ toughness: 4, save: 3, wounds: 1, objectiveControl: 1 }], weapons: [gun2], keywords: [] }
+const necronDef: Unit = {
+  name: 'D', models: Array.from({ length: 5 }, () => ({ toughness: 3, save: 5, wounds: 1, objectiveControl: 1 })),
+  weapons: [], keywords: ['NECRON'], reanimation: 'D3',
+}
+
+describe('runDuel reanimation flag', () => {
+  it('net kills < gross kills for a reanimating defender', () => {
+    const gross = runDuel(atk, 'ranged', null, necronDef, openField(), [], false)
+    const net = runDuel(atk, 'ranged', null, necronDef, openField(), [], true)
+    if (gross.kind !== 'result' || net.kind !== 'result') throw new Error('expected results')
+    expect(net.result.meanModelsKilled).toBeLessThan(gross.result.meanModelsKilled)
+  })
+  it('flag is inert when the defender has no reanimation field', () => {
+    const plain: Unit = { ...necronDef, reanimation: undefined }
+    const off = runDuel(atk, 'ranged', null, plain, openField(), [], false)
+    const on = runDuel(atk, 'ranged', null, plain, openField(), [], true)
+    if (off.kind !== 'result' || on.kind !== 'result') throw new Error('expected results')
+    expect(on.result.meanModelsKilled).toBe(off.result.meanModelsKilled)
   })
 })

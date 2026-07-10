@@ -108,11 +108,12 @@ export function runDuel(
   defender: Unit,
   context: DuelContext,
   extraHooks: ModifierHooks[],
+  reanimation = false,
 ): DuelOutcome {
   const weapons = activeWeapons(attacker, mode, enabled)
   const hooks = [...weaponKeywordHooks(weapons), ...extraHooks]
   try {
-    const result = simulateEngagement(attacker, weapons, defender, context, hooks)
+    const result = simulateEngagement(attacker, weapons, defender, context, hooks, { reanimation })
     return { kind: 'result', result }
   } catch (e) {
     if (e instanceof NotEngageableError) return { kind: 'invisible' }
