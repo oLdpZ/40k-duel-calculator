@@ -1,9 +1,10 @@
-import { Rng, parseExpr, rollExpr } from '../domain/dice'
+import { Rng, SeededRng, parseExpr, rollExpr } from '../domain/dice'
 import { openField } from '../domain/types'
 import type { Unit, WeaponProfile } from '../domain/types'
 import { buildBundle, ModifierBundle, ModifierHooks } from './modifiers'
 import { resolveWeaponAttacks, reanimate, DefenderState } from './sequence'
-import type { ClashWinner } from './clashResult'
+import { ClashResult, ClashResultBuilder, type ClashWinner } from './clashResult'
+import { DEFAULT_ITERATIONS } from './simulate'
 
 export interface Combatant {
   unit: Unit
@@ -67,4 +68,26 @@ export function resolveClash(
     firstIsA = !firstIsA
     if (round > cap) return { winner: 'stalemate', round: cap }
   }
+}
+
+export const DEFAULT_CAP = 10
+
+export interface ClashOptions {
+  iterations?: number
+  rng?: Rng
+  cap?: number
+}
+
+export function simulateClash(attacker: Combatant, defender: Combatant, options: ClashOptions = {}): ClashResult {
+  const iterations = options.iterations ?? DEFAULT_ITERATIONS
+  const rng = options.rng ?? new SeededRng(0xc0ffee)
+  const cap = options.cap ?? DEFAULT_CAP
+  const bundleA = buildBundle(attacker.hooks)
+  const bundleB = buildBundle(defender.hooks)
+  const builder = new ClashResultBuilder()
+  for (let i = 0; i < iterations; i++) {
+    const { winner, round } = resolveClash(attacker, defender, bundleA, bundleB, cap, rng)
+    builder.record(winner, round)
+  }
+  return builder.build(cap)
 }
