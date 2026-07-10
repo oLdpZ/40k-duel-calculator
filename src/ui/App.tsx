@@ -87,6 +87,8 @@ export default function App() {
   })
   const [plus, setPlus] = useState(false)
   const [minus, setMinus] = useState(false)
+  const [reanim, setReanim] = useState(true)
+  const [grossMean, setGrossMean] = useState<number | null>(null)
   const [outcome, setOutcome] = useState<DuelOutcome | null>(null)
   const [matchup, setMatchup] = useState('')
 
@@ -118,7 +120,15 @@ export default function App() {
 
   const simulate = () => {
     setMatchup((`${attackerCount}× ${baseAttacker.name} → ${defenderCount}× ${baseDefender.name}`).toUpperCase())
-    setOutcome(runDuel(attacker, mode, enabled, defender, context, buildExtraHooks(plus, minus)))
+    const useReanim = reanim && !!defender.reanimation
+    const primary = runDuel(attacker, mode, enabled, defender, context, buildExtraHooks(plus, minus), useReanim)
+    setOutcome(primary)
+    if (useReanim && primary.kind === 'result') {
+      const gross = runDuel(attacker, mode, enabled, defender, context, buildExtraHooks(plus, minus), false)
+      setGrossMean(gross.kind === 'result' ? gross.result.meanModelsKilled : null)
+    } else {
+      setGrossMean(null)
+    }
     setScreen('results')
   }
 
@@ -261,6 +271,16 @@ export default function App() {
                 <Dropdown value={defenderKey} onChange={onDefenderChange} borderColor="#3a3320" arrowColor={BRONZE} />
                 <Stepper label="MODELLI NELL'UNITÀ" count={defenderCount} setCount={setDefenderCount} accent={BRONZE} />
                 <StatRow stats={statOf(defender)} />
+                {defender.reanimation && (
+                  <div style={{ marginTop: 12 }}>
+                    <div style={{ ...microLabel, marginBottom: 7 }}>ABILITÀ D'ESERCITO</div>
+                    <ChipBtn
+                      label={`⟲ Reanimation Protocols (${defender.reanimation})`}
+                      on={reanim}
+                      onClick={() => setReanim((v) => !v)}
+                    />
+                  </div>
+                )}
               </div>
             </section>
 
@@ -414,7 +434,7 @@ export default function App() {
 
             {outcome?.kind === 'invisible' && <InvisibleState />}
             {outcome?.kind === 'result' && (
-              <Results result={outcome.result} defenderCount={defender.models.length} matchup={matchup} />
+              <Results result={outcome.result} defenderCount={defender.models.length} matchup={matchup} grossMean={grossMean} />
             )}
           </main>
         )}
@@ -750,10 +770,12 @@ function Results({
   result,
   defenderCount,
   matchup,
+  grossMean,
 }: {
   result: import('../engine/result').DamageResult
   defenderCount: number
   matchup: string
+  grossMean: number | null
 }) {
   const N = defenderCount
   const dist = result.killDistribution
@@ -789,7 +811,9 @@ function Results({
           <span style={{ fontSize: 13, fontWeight: 600, color: '#a9c2b5', letterSpacing: '0.5px' }}>
             modelli uccisi
             <br />
-            <span style={{ color: '#6f8579', fontSize: 11 }}>(media)</span>
+            <span style={{ color: '#6f8579', fontSize: 11 }}>
+              {grossMean !== null ? `(media netta · senza reanim: ${fmt(grossMean, 2)})` : '(media)'}
+            </span>
           </span>
         </div>
         <div style={{ marginTop: 14, display: 'flex', gap: 22, borderTop: '1px solid #1c2b24', paddingTop: 13 }}>

@@ -62,6 +62,31 @@ export function applyMortalWounds(
   }
 }
 
+export function reanimate(state: DefenderState, amount: number, startingModels: number): void {
+  if (state.models <= 0) return // wiped units are off the table and do not reanimate (permanent)
+  let pool = amount
+  // 1. heal the damaged front model to full first
+  if (state.woundsOnCurrent > 0) {
+    const heal = Math.min(pool, state.woundsOnCurrent)
+    state.woundsOnCurrent -= heal
+    state.woundsDealt = Math.max(0, state.woundsDealt - heal)
+    pool -= heal
+  }
+  // 2. return destroyed models one at a time, up to starting strength
+  while (pool > 0 && state.models < startingModels) {
+    const add = Math.min(pool, state.modelWounds)
+    state.models += 1
+    state.killed -= 1
+    state.woundsDealt = Math.max(0, state.woundsDealt - add)
+    pool -= add
+    if (add < state.modelWounds) {
+      state.woundsOnCurrent = state.modelWounds - add // returned partial: new damaged front
+      break
+    }
+    state.woundsOnCurrent = 0
+  }
+}
+
 export function resolveWeaponAttacks(
   attacker: Unit,
   weapon: WeaponProfile,

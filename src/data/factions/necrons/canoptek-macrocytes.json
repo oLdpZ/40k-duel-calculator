@@ -1,5 +1,6 @@
 {
   "name": "Canoptek Macrocytes",
+  "reanimation": "D3",
   "models": [
     { "toughness": 3, "save": "4+", "wounds": 1, "objectiveControl": 1, "count": 5 }
   ],
