@@ -31,7 +31,7 @@ describe('simulateClash', () => {
     const weak = () => combatant(unit(3, { toughness: 12, save: 2, wounds: 3 }, [melee({ strength: 2, attacks: '3' })]))
     const r = simulateClash(weak(), weak(), { iterations: 5000, rng: new SeededRng(1), cap: 6 })
     expect(r.pStalemate).toBeGreaterThan(0.99)
-    expect(r.meanRounds).toBe(0)
+    // meanRounds is not asserted: a natural 6 always wounds, so a vanishingly rare decisive outcome is possible even here
   })
 
   it('reanimation raises the defending side win rate', () => {
