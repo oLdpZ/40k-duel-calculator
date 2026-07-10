@@ -30,6 +30,7 @@ export interface ModifierHooks {
   onSaveTarget?(target: number, ctx: RollContext): number
   onWoundCritTarget?(base: number, ctx: RollContext): number
   devastatingWounds?(ctx: RollContext): boolean
+  rerollWound?(ctx: RollContext): boolean
 }
 
 export interface ModifierBundle {
@@ -39,6 +40,7 @@ export interface ModifierBundle {
   saveTarget(base: number, ctx: RollContext): number
   woundCritTarget(ctx: RollContext): number
   devastating(ctx: RollContext): boolean
+  rerollWound(ctx: RollContext): boolean
 }
 
 export function buildBundle(hooks: ModifierHooks[]): ModifierBundle {
@@ -86,6 +88,10 @@ export function buildBundle(hooks: ModifierHooks[]): ModifierBundle {
     },
     devastating(ctx) {
       for (const h of hooks) if (h.devastatingWounds && h.devastatingWounds(ctx)) return true
+      return false
+    },
+    rerollWound(ctx) {
+      for (const h of hooks) if (h.rerollWound && h.rerollWound(ctx)) return true
       return false
     },
   }

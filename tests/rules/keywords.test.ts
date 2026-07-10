@@ -15,10 +15,10 @@ describe('weapon keyword modifiers', () => {
     expect(h.onHitRoll!(6, ctx)).toEqual({ extraHits: 0, critAutoWound: true })
     expect(h.onHitRoll!(4, ctx)).toEqual({ extraHits: 0, critAutoWound: false })
   })
-  it('twin-linked lowers the wound target by 1, floored at 2', () => {
+  it('twin-linked flags a wound-roll re-roll (11e), not a -1 to target', () => {
     const h = twinLinked()
-    expect(h.onWoundTarget!(4, ctx)).toBe(3)
-    expect(h.onWoundTarget!(2, ctx)).toBe(2)
+    expect(h.rerollWound!(ctx)).toBe(true)
+    expect(h.onWoundTarget).toBeUndefined()
   })
   it('maps a keyword list to hooks', () => {
     const hooks = hooksForWeapon([{ name: 'SUSTAINED_HITS', value: 1 }, { name: 'LETHAL_HITS' }])

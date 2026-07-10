@@ -16,8 +16,9 @@ export function lethalHits(): ModifierHooks {
 }
 
 export function twinLinked(): ModifierHooks {
+  // 11e Twin-linked: re-roll the wound roll (modelled as re-rolling a failed one).
   return {
-    onWoundTarget: (target) => Math.max(2, target - 1),
+    rerollWound: () => true,
   }
 }
 
