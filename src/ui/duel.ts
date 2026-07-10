@@ -4,6 +4,8 @@ import { simulateEngagement, NotEngageableError } from '../engine/engagement'
 import { hooksForWeapon } from '../rules/keywords'
 import { resolveEngagement } from '../rules/terrain'
 import type { DamageResult } from '../engine/result'
+import { simulateClash, type Combatant } from '../engine/clash'
+import type { ClashResult } from '../engine/clashResult'
 
 const NO_HIT: HitContribution = { extraHits: 0, critAutoWound: false }
 
@@ -130,4 +132,19 @@ export function keywordChipLabel(k: WeaponKeyword): string {
     case 'DEVASTATING_WOUNDS': return 'DEV WOUNDS'
     default: return k.name
   }
+}
+
+/** Fight-to-the-death melee clash between two units, using all their melee
+ *  weapons. Reanimation applies per side (each reanimates on its own rounds). */
+export function runClash(
+  attacker: Unit,
+  defender: Unit,
+  reanimateAttacker: boolean,
+  reanimateDefender: boolean,
+): ClashResult {
+  const weaponsA = activeWeapons(attacker, 'melee', null)
+  const weaponsB = activeWeapons(defender, 'melee', null)
+  const A: Combatant = { unit: attacker, weapons: weaponsA, hooks: weaponKeywordHooks(weaponsA), reanimate: reanimateAttacker }
+  const B: Combatant = { unit: defender, weapons: weaponsB, hooks: weaponKeywordHooks(weaponsB), reanimate: reanimateDefender }
+  return simulateClash(A, B)
 }
