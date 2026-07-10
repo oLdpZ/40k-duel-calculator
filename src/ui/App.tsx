@@ -7,6 +7,7 @@ import {
   buildExtraHooks,
   previewEngagement,
   runDuel,
+  runClash,
   withModelCount,
   keywordChipLabel,
   MIN_MODELS,
@@ -87,8 +88,11 @@ export default function App() {
   })
   const [plus, setPlus] = useState(false)
   const [minus, setMinus] = useState(false)
-  const [reanim, setReanim] = useState(true)
+  const [battleMode, setBattleMode] = useState<'duel' | 'clash'>('duel')
+  const [reanim, setReanim] = useState(true)        // defender reanimation (duel + clash)
+  const [reanimAtk, setReanimAtk] = useState(true)  // attacker reanimation (clash only)
   const [grossMean, setGrossMean] = useState<number | null>(null)
+  const [clash, setClash] = useState<import('../engine/clashResult').ClashResult | null>(null)
   const [outcome, setOutcome] = useState<DuelOutcome | null>(null)
   const [matchup, setMatchup] = useState('')
 
@@ -120,6 +124,13 @@ export default function App() {
 
   const simulate = () => {
     setMatchup((`${attackerCount}× ${baseAttacker.name} → ${defenderCount}× ${baseDefender.name}`).toUpperCase())
+    if (battleMode === 'clash') {
+      setClash(runClash(attacker, defender, reanimAtk && !!attacker.reanimation, reanim && !!defender.reanimation))
+      setOutcome(null)
+      setGrossMean(null)
+      setScreen('results')
+      return
+    }
     const useReanim = reanim && !!defender.reanimation
     const primary = runDuel(attacker, mode, enabled, defender, context, buildExtraHooks(plus, minus), useReanim)
     setOutcome(primary)
@@ -129,6 +140,7 @@ export default function App() {
     } else {
       setGrossMean(null)
     }
+    setClash(null)
     setScreen('results')
   }
 
@@ -163,6 +175,12 @@ export default function App() {
 
         {screen === 'setup' && (
           <main style={{ padding: '16px 16px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* BATTLE MODE */}
+            <section style={{ ...panel, display: 'flex', border: '1px solid #274035' }}>
+              <SegBtn label="◈ DUELLO (1 DIREZIONE)" on={battleMode === 'duel'} onClick={() => setBattleMode('duel')} />
+              <SegBtn label="⚔ SCONTRO ALL'ULTIMO SANGUE" on={battleMode === 'clash'} onClick={() => setBattleMode('clash')} />
+            </section>
+
             {/* ATTACKER */}
             <section style={panel}>
               <div style={sectionHead}>
@@ -181,6 +199,15 @@ export default function App() {
                 <Stepper label="MODELLI NELL'UNITÀ" count={attackerCount} setCount={setAttackerCount} accent={GREEN} />
                 <StatRow stats={statOf(attacker)} />
 
+                {battleMode === 'clash' && attacker.reanimation && (
+                  <div style={{ marginTop: 12 }}>
+                    <div style={{ ...microLabel, marginBottom: 7 }}>ABILITÀ D'ESERCITO</div>
+                    <ChipBtn label={`⟲ Reanimation Protocols (${attacker.reanimation})`} on={reanimAtk} onClick={() => setReanimAtk((v) => !v)} />
+                  </div>
+                )}
+
+                {battleMode === 'duel' && (
+                  <>
                 {/* mode segment */}
                 <div style={{ marginTop: 14, display: 'flex', border: '1px solid #274035', background: '#0b100e' }}>
                   <SegBtn label="◈ TIRO" on={mode === 'ranged'} onClick={() => setMode('ranged')} />
@@ -256,6 +283,8 @@ export default function App() {
                     </div>
                   )}
                 </div>
+                  </>
+                )}
               </div>
             </section>
 
@@ -285,6 +314,7 @@ export default function App() {
             </section>
 
             {/* TERRAIN */}
+            {battleMode === 'duel' && (
             <section style={panel}>
               <div style={sectionHead}>
                 <span style={{ width: 5, height: 14, background: GREEN, boxShadow: `0 0 7px ${GREEN}` }} />
@@ -377,8 +407,10 @@ export default function App() {
                 <CoverHint eng={eng} obscured={terrain.obscured} />
               </div>
             </section>
+            )}
 
             {/* MODIFIERS */}
+            {battleMode === 'duel' && (
             <section style={{ ...panel, padding: 14 }}>
               <div style={{ ...microLabel, marginBottom: 9 }}>MODIFICATORI EXTRA A COLPIRE</div>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -386,6 +418,7 @@ export default function App() {
                 <ChipBtn label="−1 a colpire" on={minus} onClick={() => setMinus((v) => !v)} />
               </div>
             </section>
+            )}
 
             {/* SIMULATE */}
             <button
@@ -406,7 +439,7 @@ export default function App() {
                 clipPath: clip(12),
               }}
             >
-              ▶ SIMULA DUELLO
+              ▶ SIMULA {battleMode === 'clash' ? 'SCONTRO' : 'DUELLO'}
             </button>
             <FootNote />
           </main>
@@ -429,11 +462,12 @@ export default function App() {
                 cursor: 'pointer',
               }}
             >
-              ← MODIFICA DUELLO
+              ← MODIFICA {battleMode === 'clash' ? 'SCONTRO' : 'DUELLO'}
             </button>
 
-            {outcome?.kind === 'invisible' && <InvisibleState />}
-            {outcome?.kind === 'result' && (
+            {clash && <ClashResults result={clash} matchup={matchup} />}
+            {!clash && outcome?.kind === 'invisible' && <InvisibleState />}
+            {!clash && outcome?.kind === 'result' && (
               <Results result={outcome.result} defenderCount={defender.models.length} matchup={matchup} grossMean={grossMean} />
             )}
           </main>
@@ -910,6 +944,56 @@ function Results({
         <br />
         errore stimato &lt;{err}%
       </div>
+    </>
+  )
+}
+
+function ClashResults({ result, matchup }: { result: import('../engine/clashResult').ClashResult; matchup: string }) {
+  const rows: { label: string; p: number; color: string }[] = [
+    { label: 'VINCE ATTACCANTE', p: result.pAttackerWins, color: GREEN },
+    { label: 'VINCE DIFENSORE', p: result.pDefenderWins, color: BRONZE },
+    { label: 'STALLO', p: result.pStalemate, color: '#7d9a8a' },
+  ]
+  const dist = result.roundDistribution
+  const maxP = Math.max(...dist.slice(1), 0.0001)
+  return (
+    <>
+      <section style={{ border: '1px solid #274035', background: 'linear-gradient(180deg,#0b1712,#081009)', padding: '20px 18px', clipPath: clip(12) }}>
+        <div style={{ fontSize: 9.5, letterSpacing: '2.5px', color: '#7d9a8a', fontWeight: 600 }}>{matchup} · ALL'ULTIMO SANGUE</div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 12 }}>
+          <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 46, fontWeight: 700, lineHeight: 0.9, color: GREEN }}>{fmt(result.meanRounds, 1)}</span>
+          <span style={{ fontSize: 13, fontWeight: 600, color: '#a9c2b5' }}>round medi<br /><span style={{ color: '#6f8579', fontSize: 11 }}>(scontri decisi · cap {result.cap})</span></span>
+        </div>
+        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {rows.map((r) => (
+            <div key={r.label} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 10, letterSpacing: '1px', color: '#c9dbd0', width: 118, fontWeight: 600 }}>{r.label}</span>
+              <div style={{ flex: 1, height: 12, background: '#0e1512', border: '1px solid #1e2e27', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${(r.p * 100).toFixed(1)}%`, background: r.color, boxShadow: `0 0 8px ${r.color}66` }} />
+              </div>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 13, color: r.color, width: 52, textAlign: 'right', fontWeight: 700 }}>{fmt(r.p * 100, 1)}%</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ ...panel, padding: '16px 16px 12px' }}>
+        <h2 style={{ margin: '0 0 14px', fontSize: 11, letterSpacing: '2.5px', fontWeight: 700, color: '#8fb8a3' }}>ROUND IN CUI FINISCE</h2>
+        <div style={{ height: 150, display: 'flex', alignItems: 'flex-end', gap: 5, borderBottom: '1px solid #24382f', paddingBottom: 2 }}>
+          {dist.slice(1).map((p, i) => (
+            <div key={i + 1} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+              <span style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 9, color: '#a9c2b5', marginBottom: 4 }}>{fmt(p * 100, 0)}%</span>
+              <div style={{ width: '100%', height: `${((p / maxP) * 100).toFixed(1)}%`, minHeight: 2, background: 'linear-gradient(180deg,#7dffa4,#2ecf62)', boxShadow: '0 0 10px rgba(93,255,136,0.4)' }} />
+            </div>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 5, marginTop: 6 }}>
+          {dist.slice(1).map((_, i) => (
+            <span key={i + 1} style={{ flex: 1, textAlign: 'center', fontFamily: "'JetBrains Mono',monospace", fontSize: 10, color: '#c9dbd0' }}>{i + 1}</span>
+          ))}
+        </div>
+        <div style={{ textAlign: 'center', fontSize: 9, letterSpacing: '2px', color: '#6f8579', marginTop: 6, fontWeight: 600 }}>ROUND</div>
+      </section>
     </>
   )
 }
