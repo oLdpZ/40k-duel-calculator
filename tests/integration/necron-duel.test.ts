@@ -35,6 +35,12 @@ describe('Necron duel end-to-end', () => {
     expect(rCover.meanModelsKilled).toBeLessThan(rOpen.meanModelsKilled)
   })
 
+  it('Tomb Crawlers are Beasts, not a Vehicle (faction-pack p14) — no Anti-Vehicle handle', () => {
+    const crawler = loadUnit(crawlers)
+    expect(crawler.keywords).toContain('Beasts')
+    expect(crawler.keywords.map((k) => k.toUpperCase())).not.toContain('VEHICLE')
+  })
+
   it('crawler defender (T4 Sv3+ 3W) takes far fewer casualties than the swarm', () => {
     const attacker = loadUnit(macrocytes)
     const swarmDef = loadUnit(macrocytes)

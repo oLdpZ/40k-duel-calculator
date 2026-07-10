@@ -8,5 +8,5 @@
     { "name": "Twin gauss reaper", "kind": "ranged", "range": 12, "attacks": "2", "skill": "4+", "strength": 4, "ap": -1, "damage": "1", "keywords": [{ "name": "LETHAL_HITS" }, { "name": "TWIN_LINKED" }] },
     { "name": "Claws", "kind": "melee", "range": "melee", "attacks": "4", "skill": "4+", "strength": 6, "ap": -1, "damage": "1", "keywords": [] }
   ],
-  "keywords": ["Vehicle", "Canoptek", "Tomb Crawlers"]
+  "keywords": ["Beasts", "Canoptek", "Tomb Crawlers"]
 }
