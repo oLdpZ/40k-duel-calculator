@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { loadUnit } from '../../src/data/loader'
 import macrocytes from '../../src/data/factions/necrons/canoptek-macrocytes.json'
+import overlordJson from '../../src/data/factions/necrons/overlord.json'
+import voidDragonJson from '../../src/data/factions/necrons/ctan-void-dragon.json'
 
 describe('loadUnit', () => {
   it('expands model count and normalizes AP magnitude', () => {
@@ -50,5 +52,14 @@ describe('loadUnit reanimation', () => {
       weapons: [], keywords: ['CTAN'],
     })
     expect(u.reanimation).toBeUndefined()
+  })
+})
+
+describe('Necron datasheet reanimation values', () => {
+  it('Overlord has Reanimation Protocols', () => {
+    expect(loadUnit(overlordJson).reanimation).toBeDefined()
+  })
+  it('C\'tan Void Dragon has no Reanimation Protocols', () => {
+    expect(loadUnit(voidDragonJson).reanimation).toBeUndefined()
   })
 })

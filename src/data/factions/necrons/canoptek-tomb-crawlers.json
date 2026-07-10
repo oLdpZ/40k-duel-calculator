@@ -1,5 +1,6 @@
 {
   "name": "Canoptek Tomb Crawlers",
+  "reanimation": "D3",
   "models": [
     { "toughness": 4, "save": "3+", "wounds": 3, "objectiveControl": 1, "count": 1 }
   ],

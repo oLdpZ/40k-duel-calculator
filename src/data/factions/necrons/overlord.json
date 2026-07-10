@@ -1,5 +1,6 @@
 {
   "name": "Necron Overlord",
+  "reanimation": "D3",
   "models": [
     { "toughness": 5, "save": "2+", "invuln": "4+", "wounds": 6, "objectiveControl": 1, "count": 1 }
   ],
