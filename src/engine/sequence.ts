@@ -48,6 +48,7 @@ export function applyMortalWounds(
   amount: number,
   feelNoPain: number | undefined,
   rng: Rng,
+  singleModel = false,
 ): void {
   for (let i = 0; i < amount; i++) {
     if (state.models <= 0) return
@@ -58,6 +59,9 @@ export function applyMortalWounds(
       state.models -= 1
       state.killed += 1
       state.woundsOnCurrent = 0
+      // 11e 24.10: [DEVASTATING WOUNDS] mortals damage at most one model per critical
+      // wound; any remaining mortal wounds are lost (they do NOT spill to the next model).
+      if (singleModel) return
     }
   }
 }
@@ -126,7 +130,7 @@ export function resolveWeaponAttacks(
 
       if (isCritWound && devastating) {
         const mortal = rollExpr(damageExpr, rng)
-        applyMortalWounds(state, mortal, defender.feelNoPain, rng)
+        applyMortalWounds(state, mortal, defender.feelNoPain, rng, true) // one model max per crit (11e 24.10)
         if (state.models <= 0) return
         continue // Devastating Wounds: no save roll, attack sequence ends
       }
