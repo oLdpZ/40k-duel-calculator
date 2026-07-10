@@ -439,7 +439,7 @@ export default function App() {
                 clipPath: clip(12),
               }}
             >
-              ▶ SIMULA DUELLO
+              ▶ SIMULA {battleMode === 'clash' ? 'SCONTRO' : 'DUELLO'}
             </button>
             <FootNote />
           </main>
@@ -462,7 +462,7 @@ export default function App() {
                 cursor: 'pointer',
               }}
             >
-              ← MODIFICA DUELLO
+              ← MODIFICA {battleMode === 'clash' ? 'SCONTRO' : 'DUELLO'}
             </button>
 
             {clash && <ClashResults result={clash} matchup={matchup} />}
