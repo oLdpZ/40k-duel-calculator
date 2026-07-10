@@ -37,6 +37,7 @@ export interface Unit {
   models: Model[]
   weapons: WeaponProfile[]
   keywords: string[]
+  reanimation?: string // dice expr for wounds reanimated per Command phase; absent = no Reanimation Protocols
 }
 
 export type TerrainCategory = 'exposed' | 'light' | 'dense'

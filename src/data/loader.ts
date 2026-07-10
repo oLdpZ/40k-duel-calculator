@@ -40,5 +40,5 @@ export function loadUnit(json: unknown): Unit {
     return w
   })
 
-  return { name, models, weapons, keywords: (raw.keywords ?? []) as string[] }
+  return { name, models, weapons, keywords: (raw.keywords ?? []) as string[], reanimation: raw.reanimation }
 }

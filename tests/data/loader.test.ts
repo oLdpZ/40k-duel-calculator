@@ -34,3 +34,21 @@ describe('loadUnit keyword fields', () => {
     ])
   })
 })
+
+describe('loadUnit reanimation', () => {
+  it('propagates a reanimation dice expression when present', () => {
+    const u = loadUnit({
+      name: 'R', reanimation: 'D3',
+      models: [{ toughness: 4, save: '3+', wounds: 2, objectiveControl: 1 }],
+      weapons: [], keywords: ['NECRON'],
+    })
+    expect(u.reanimation).toBe('D3')
+  })
+  it('leaves reanimation undefined when absent', () => {
+    const u = loadUnit({
+      name: 'C', models: [{ toughness: 4, save: '3+', wounds: 2, objectiveControl: 1 }],
+      weapons: [], keywords: ['CTAN'],
+    })
+    expect(u.reanimation).toBeUndefined()
+  })
+})
