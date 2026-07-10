@@ -1,7 +1,7 @@
-import { Rng, SeededRng } from '../domain/dice'
+import { Rng, SeededRng, parseExpr, rollExpr } from '../domain/dice'
 import type { Unit, WeaponProfile, DuelContext } from '../domain/types'
 import { buildBundle, ModifierHooks } from './modifiers'
-import { resolveWeaponAttacks, DefenderState } from './sequence'
+import { resolveWeaponAttacks, reanimate, DefenderState } from './sequence'
 import { DamageResultBuilder, DamageResult } from './result'
 
 export const DEFAULT_ITERATIONS = 50000
@@ -9,6 +9,7 @@ export const DEFAULT_ITERATIONS = 50000
 export interface SimulateOptions {
   iterations?: number
   rng?: Rng
+  reanimation?: boolean
 }
 
 export function simulate(
@@ -41,6 +42,9 @@ export function simulate(
         if (state.models <= 0) break
         resolveWeaponAttacks(attacker, weapon, defenderModel, defender.keywords, state, bundle, context, rng)
       }
+    }
+    if (options.reanimation && defender.reanimation) {
+      reanimate(state, rollExpr(parseExpr(defender.reanimation), rng), defenderCount)
     }
     builder.record(state.killed, state.woundsDealt)
   }
