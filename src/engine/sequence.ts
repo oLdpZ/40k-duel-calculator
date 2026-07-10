@@ -122,9 +122,15 @@ export function resolveWeaponAttacks(
       let wounded = isAutoWound
       let isCritWound = false
       if (!isAutoWound) {
-        const woundRoll = rng.nextInt(6)
+        let woundRoll = rng.nextInt(6)
         isCritWound = woundRoll !== 1 && woundRoll >= woundCritTarget
         wounded = isCritWound || woundRoll === 6 || (woundRoll !== 1 && woundRoll >= woundTarget)
+        // Twin-linked (11e): re-roll a failed wound roll once; the new roll can itself crit.
+        if (!wounded && bundle.rerollWound(rc)) {
+          woundRoll = rng.nextInt(6)
+          isCritWound = woundRoll !== 1 && woundRoll >= woundCritTarget
+          wounded = isCritWound || woundRoll === 6 || (woundRoll !== 1 && woundRoll >= woundTarget)
+        }
       }
       if (!wounded) continue
 

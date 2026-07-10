@@ -27,6 +27,7 @@ export function weaponKeywordHooks(weapons: WeaponProfile[]): ModifierHooks[] {
         onSaveTarget: h.onSaveTarget ? (t, ctx) => (ctx.weapon === w ? h.onSaveTarget!(t, ctx) : t) : undefined,
         onWoundCritTarget: h.onWoundCritTarget ? (t, ctx) => (ctx.weapon === w ? h.onWoundCritTarget!(t, ctx) : t) : undefined,
         devastatingWounds: h.devastatingWounds ? (ctx) => (ctx.weapon === w ? h.devastatingWounds!(ctx) : false) : undefined,
+        rerollWound: h.rerollWound ? (ctx) => (ctx.weapon === w ? h.rerollWound!(ctx) : false) : undefined,
       })
     }
   }

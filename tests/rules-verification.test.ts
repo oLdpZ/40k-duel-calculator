@@ -102,11 +102,13 @@ describe('rules verification — weapon keywords (via the UI hook wiring)', () =
     expectClose(meanKilled(attackerWith([w]), [w], def, weaponKeywordHooks([w])), exp, 'sustained 2')
   })
 
-  it('Twin-linked improves the wound roll (interim: -1 to wound target)', () => {
-    const w = weapon({ keywords: [{ name: 'TWIN_LINKED' }] }) // S4 vs T4 -> 4+ becomes 3+
+  it('Twin-linked re-rolls a failed wound roll (11e: re-roll the wound roll, not -1 to target)', () => {
+    const w = weapon({ keywords: [{ name: 'TWIN_LINKED' }] }) // S4 vs T4 -> wound on 4+
     const def = defenderOf({ toughness: 4, save: 5 })
-    const exp = A * pHit(3) * ((7 - Math.max(2, woundTargetFor(4, 4) - 1)) / 6) * pFail(saveTarget(5, 0))
-    expectClose(meanKilled(attackerWith([w]), [w], def, weaponKeywordHooks([w])), exp, 'twin-linked')
+    const pw = pWound(4, 4) // 0.5 single-roll wound probability
+    const pwReroll = 1 - (1 - pw) * (1 - pw) // re-roll the failures -> 0.75 (NOT the 0.667 that -1-to-target gives)
+    const exp = A * pHit(3) * pwReroll * pFail(saveTarget(5, 0))
+    expectClose(meanKilled(attackerWith([w]), [w], def, weaponKeywordHooks([w])), exp, 'twin-linked reroll')
   })
 
   it('keywords do NOT leak across weapons fired together (per-weapon scoping)', () => {
